@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VestaChips — Simulateur de Rentabilité Plantain</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#f59e0b" />
+  <style>
+    :root {
+      --bg-main: #0b0f17;
+      --bg-grad: radial-gradient(circle at top right, rgba(245, 158, 11, 0.12), transparent 45%),
+                 radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.08), transparent 45%);
+      --surface: rgba(20, 27, 41, 0.92);
+      --surface-elevated: #1b2538;
+      --surface-input: #0e1420;
+      --border: rgba(148, 163, 184, 0.16);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --gold: #f59e0b;
+      --gold-bright: #fbbf24;
+      --gold-soft: rgba(245, 158, 11, 0.14);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --crimson: #ef4444;
+      --crimson-soft: rgba(239, 68, 68, 0.16);
+      --sky: #38bdf8;
+      --violet: #a855f7;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      background-image: var(--bg-grad);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 20px 16px 48px;
+      line-height: 1.5;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .app-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      animation: fadeSlideUp 0.4s ease out;
+    }
+
+    .hero-header {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(30, 41, 59, 0.7));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .hero-header h1 {
+      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .hero-header h1 span {
+      color: var(--gold-bright);
+    }
+
+    .hero-header p {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    .btn-preset {
+      background: rgba(245, 158, 11, 0.1);
+      border-color: rgba(245, 158, 11, 0.3);
+      color: var(--gold-bright);
+    }
+
+    .btn-preset:hover {
+      background: var(--gold);
+      color: #0b0f17;
+    }
+
+    .quick-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .quick-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .quick-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .strip-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    }
+
+    .strip-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .strip-value {
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--text-primary);
+    }
+
+    .strip-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s ease;
+    }
+
+    .card-panel:hover {
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .segmented-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-input);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+    }
+
+    .seg-btn {
+      padding: 10px 12px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .seg-btn.active {
+      background: linear-gradient(135deg, var(--gold), #d97706);
+      color: #0b0f17;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    }
+
+    .param-item {
+      margin-bottom: 15px;
+      padding-bottom: 13px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.14);
+    }
+
+    .param-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .param-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+      font-size: 0.88rem;
+      color: var(--text-primary);
+    }
+
+    .value-pill {
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--sky);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-input);
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    input[type="number"] {
+      width: 102px;
+      background: var(--surface-input);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: right;
+      transition: border-color 0.2s;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .switch-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      padding: 10px 13px;
+      border-radius: var(--radius-md);
+      margin-top: 10px;
+      margin-bottom: 8px;
+    }
+
+    .switch-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    .collapsible-sub {
+      padding: 8px 0 6px 14px;
+      margin-left: 8px;
+      border-left: 2px solid rgba(245, 158, 11, 0.35);
+      transition: opacity 0.2s ease;
+    }
+
+    .is-disabled {
+      opacity: 0.38;
+      pointer-events: none;
+    }
+
+    .formats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 560px) {
+      .formats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .format-box {
+      border-radius: var(--radius-md);
+      padding: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .format-box.is-profit {
+      border-color: rgba(16, 185, 129, 0.6);
+      background: linear-gradient(160deg, var(--emerald-soft), var(--surface-elevated));
+    }
+
+    .format-box.is-loss {
+      border-color: rgba(239, 68, 68, 0.6);
+      background: linear-gradient(160deg, var(--crimson-soft), var(--surface-elevated));
+    }
+
+    .format-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .format-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .status-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .status-pill.is-profit {
+      background: var(--emerald);
+      color: #052e16;
+    }
+
+    .status-pill.is-loss {
+      background: var(--crimson);
+      color: #ffffff;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+    }
+
+    .stat-row:last-child {
+      border-bottom: none;
+    }
+
+    .stat-row span {
+      color: var(--text-secondary);
+    }
+
+    .visual-box {
+      background: var(--surface-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .visual-heading {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: var(--text-primary);
+    }
+
+    .progress-block {
+      margin-bottom: 12px;
+    }
+
+    .progress-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      margin-bottom: 5px;
+      color: var(--text-secondary);
+    }
+
+    .progress-track {
+      height: 12px;
+      background: var(--surface-elevated);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .diagnostic-banner {
+      background: var(--gold-soft);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 0.88rem;
+      color: #fef3c7;
+    }
+
+    .sticky-col {
+      position: sticky;
+      top: 18px;
+    }
+
+    @media (max-width: 1024px) {
+      .sticky-col {
+        position: static;
+      }
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero-header">
+      <div>
+        <div class="brand-tag">Simulation financière • Marché &amp; Production</div>
+        <h1>Simulateur Rentabilité <span>Chips de Plantain</span></h1>
+        <p>Modélise tes achats (au doigt ou par lot), l'huile, l'énergie, les sachets et tes marges en FC.</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-preset" onclick="applyPreset('detail')">Scénario Détail (2 500 FC)</button>
+        <button class="btn btn-preset" onclick="applyPreset('lot')">Scénario Lot / Camion</button>
+        <button class="btn" onclick="resetDefaults()">Réinitialiser</button>
+      </div>
+    </header>
+
+    <section class="quick-strip">
+      <div class="strip-card">
+        <div class="strip-label">Coût Total du Lot</div>
+        <div class="strip-value" id="topCoutTotal">68 360 FC</div>
+        <div class="strip-sub" id="topCoutSub">Tout compris (hors invendus)</div>
+      </div>
+      <div class="strip-card">
+        <div class="strip-label">Chips Vendables</div>
+        <div class="strip-value" id="topChipsNettes">704 g</div>
+        <div class="strip-sub" id="topChipsSub">Après peau &amp; friture</div>
+      </div>
+      <div class="strip-card">
+        <div class="strip-label">Coût / Gramme</div>
+        <div class="strip-value" id="topCoutGramme">96,3 FC/g</div>
+        <div class="strip-sub" id="topDoigtPrix">Prix moyen : 2 500 FC/doigt</div>
+      </div>
+      <div class="strip-card">
+        <div class="strip-label">Résultat Net Estimé</div>
+        <div class="strip-value" id="topBenefice">-56 510 FC</div>
+        <div class="strip-sub" id="topCa">Sur le mix de sachets produit</div>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <div>
+        <div class="card-panel">
+          <div class="panel-header">
+            <div class="panel-title">1. Approvisionnement Plantain</div>
+          </div>
+
+          <div class="segmented-control">
+            <button id="btnModeDoigt" class="seg-btn active" onclick="setMode('doigt')">Achat au doigt</button>
+            <button id="btnModeLot" class="seg-btn" onclick="setMode('lot')">Achat par lot / régime</button>
+          </div>
+
+          <div id="blockModeDoigt">
+            <div class="param-item">
+              <div class="param-top">
+                <span>Nombre de doigts achetés</span>
+                <span class="value-pill" id="lblNbDoigts">25 doigts</span>
+              </div>
+              <div class="slider-row">
+                <input type="range" id="nbDoigts" min="5" max="150" step="1" value="25" oninput="syncInput('nbDoigts', 'nbDoigtsNum')" />
+                <input type="number" id="nbDoigtsNum" min="1" max="500" value="25" oninput="syncSlider('nbDoigtsNum', 'nbDoigts')" />
+              </div>
+            </div>
+
+            <div class="param-item">
+              <div class="param-top">
+                <span>Prix d'un doigt (FC)</span>
+                <span class="value-pill" id="lblPrixDoigt">2 500 FC</span>
+              </div>
+              <div class="slider-row">
+                <input type="range" id="prixDoigt" min="200" max="3500" step="50" value="2500" oninput="syncInput('prixDoigt', 'prixDoigtNum')" />
+                <input type="number" id="prixDoigtNum" min="50" max="10000" step="50" value="2500" oninput="syncSlider('prixDoigtNum', 'prixDoigt')" />
+              </div>
+            </div>
+          </div>
+
+          <div id="blockModeLot" class="hidden">
+            <div class="param-item">
+              <div class="param-top">
+                <span>Prix global du lot / régime (FC)</span>
+                <span class="value-pill" id="lblPrixLot">22 000 FC</span>
+              </div>
+              <div class="slider-row">
+                <input type="range" id="prixLot" min="3000" max="150000" step="500" value="22000" oninput="syncInput('prixLot', 'prixLotNum')" />
+                <input type="number" id="prixLotNum" min="1000" max="500000" step="500" value="22000" oninput="syncSlider('prixLotNum', 'prixLot')" />
+              </div>
+            </div>
+
+            <div class="param-item">
+              <div class="param-top">
+                <span>Nombre de doigts trouvés dans le lot</span>
+                <span class="value-pill" id="lblDoigtsLot">50 doigts</span>
+              </div>
+              <div class="slider-row">
+                <input type="range" id="doigtsLot" min="10" max="220" step="1" value="50" oninput="syncInput('doigtsLot', 'doigtsLotNum')" />
+                <input type="number" id="doigtsLotNum" min="1" max="600" value="50" oninput="syncSlider('doigtsLotNum', 'doigtsLot')" />
+              </div>
+            </div>
+          </div>
+
+          <div class="param-item">
+            <div class="param-top">
+              <span>Poids total brut du lot (kg)</span>
+              <span class="value-pill" id="lblPoidsKg">3,0 kg</span>
+            </div>
+            <div class="slider-row">
+              <input type="range" id="poidsKg" min="0.5" max="40" step="0.5" value="3" oninput="syncInput('poidsKg', 'poidsKgNum')" />
+              <input type="number" id="poidsKgNum" min="0.2" max="200" step="0.1" value="3" oninput="syncSlider('poidsKgNum', 'poidsKg')" />
+            </div>
+          </div>
+
+          <div class="param-item">
+            <div class="param-top">
+              <span>Perte à l'épluchage (peau %)</span>
+              <span class="value-pill" id="lblPeauPct">35 %</span>
+            </div>
+            <div class="slider-row">
+              <input type="range" id="peauPct" min="20" max="50" step="1" value="35" oninput="syncInput('peauPct', 'peauPctNum')" />
+              <input type="number" id="peauPctNum" min="10" max="60" value="35" oninput="syncSlider('peauPctNum', 'peauPct')" />
+            </div>
+          </div>
+
+          <div class="param-item">
+            <div class="param-top">
+              <span>Rendement chips après friture (% pulpe)</span>
+              <span class="value-pill" id="lblRendementPct">38 %</span>
+            </div>
+            <div class="slider-row">
+              <input type="range" id="rendementPct" min="25" max="55" step="1" value="38" oninput="syncInput('rendementPct', 'rendementPctNum')" />
+              <input type="number" id="rendementPctNum" min="15" max="70" value="38" oninput="syncSlider('rendementPctNum', 'rendementPct')" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <div class="panel-header">
+            <div class="panel-title">2. Huile, Énergie &amp; Assaisonnement</div>
+          </div>
+
+          <div class="param-item">
+            <div class="param-top">
+              <span>Prix bidon d'huile de 5 L (FC)</span>
+              <span class="value-pill" id="lblPrixHuile">28 000 FC</span>
+            </div>
+            <div class="slider-row">
+              <input type="range" id="prixHuile" min="15000" max="45000" step="500" value="28000" oninput="syncInput('prixHuile', 'prixHuileNum')" />
+              <input type="number" id="prixHuileNum" min="5000" max="100000" step="500" value="28000" oninput="syncSlider('prixHuileNum', 'prixHuile')" />
+            </div>
+          </div>
+
+          <div class="param-item">
+            <div class="param-top">
+              <span>Huile consommée sur ce lot (Litres)</span>
+              <span class="value-pill" id="lblHuileL">0,50 L</span>
+            </div>
+            <div class="slider-row">
+              <input type="range" id="huileL" min="0.05" max="3" step="0.05" value="0.5" oninput="syncInput('huileL', 'huileLNum')" />
+              <input type="number" id="huileLNum" min="0.01" max="10" step="0.05" value="0.5" oninput="syncSlider('huileLNum', 'huileL')" />
+            </div>
+          </div>
+
+          <div class="switch-box">
+            <label class="switch-label">
+              <input type="checkbox" id="useGaz" checked onchange="toggleSection('useGaz', 'gazBlock')" />
+              Gaz de cuisson
+            </label>
+            <span class="value-pill" id="lblCoutGazLot">1 500 FC</span>
+          </div>
+          <div id="gazBlock" class="collapsible-sub param-item">
+            <div class="param-top"><span>Coût gaz estimé pour ce lot (FC)</span></div>
+            <div class="slider-row">
+              <input type="range" id="coutGaz" min="200" max="10000" step="100" value="1500" oninput="syncInput('coutGaz', 'coutGazNum')" />
+              <input type="number" id="coutGazNum" min="0" max="50000" step="100" value="1500" oninput="syncSlider('coutGazNum', 'coutGaz')" />
+            </div>
+          </div>
+
+          <div class="switch-box">
+            <label class="switch-label">
+              <input type="checkbox" id="useCharbon" checked onchange="toggleSection('useCharbon', 'charbonBlock')" />
+              Charbon de bois
+            </label>
+            <span class="value-pill" id="lblCoutCharbonLot">800 FC</span>
+          </div>
+          <div id="charbonBlock" class="collapsible-sub param-item">
+            <div class="param-top"><span>Coût charbon estimé pour ce lot (FC)</span></div>
+            <div class="slider-row">
+              <input type="range" id="coutCharbon" min="200" max="8000" step="100" value="800" oninput="syncInput('coutCharbon', 'coutCharbonNum')" />
+              <input type="number" id="coutCharbonNum" min="0" max="30000" step="100" value="800" oninput="syncSlider('coutCharbonNum', 'coutCharbon')" />
+            </div>
+          </div>
+
+          <div class="switch-box">
+            <label class="switch-label">
+              <input type="checkbox" id="useEpices" checked onchange="toggleSection('useEpices', 'epicesBlock')" />
+              Sel &amp; Piment
+            </label>
+            <span class="value-pill" id="lblCoutEpicesLot">200 FC</span>
+          </div>
+          <div id="epicesBlock" class="collapsible-sub param-item">
+            <div class="param-top"><span>Coût sel + piment par lot (FC)</span></div>
+            <div class="slider-row">
+              <input type="range" id="coutEpices" min="50" max="2000" step="50" value="200" oninput="syncInput('coutEpices', 'coutEpicesNum')" />
+              <input type="number" id="coutEpicesNum" min="0" max="10000" step="50" value="200" oninput="syncSlider('coutEpicesNum', 'coutEpices')" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <div class="panel-header">
+            <div class="panel-title">3. Formats 500 / 1 000 FC &amp; Options Vente</div>
+          </div>
+
+          <div class="param-item">
+            <div class="param-top">
+              <span>Prix unitaire sachet PP (FC)</span>
+              <span class="value-pill" id="lblPrixSachet">30 FC</span>
+            </div>
+            <div class="slider-row">
+              <input type="range" id="prixSachet" min="5" max="150" step="5" value="30" oninput="syncInput('prixSachet', 'prixSachetNum')" />
+              <input type="number" id="prixSachetNum" min="1" max="500" step="5" value="30" oninput="syncSlider('prixSachetNum', 'prixSachet')" />
+            </div>
+          </div>
+
+          <div class="param-item">
+            <div class="param-top">
+              <span>Poids net — Format 500 FC</span>
+              <span class="value-pill" id="lblGramme500">25 g</span>
+            </div>
+            <div class="slider-row">
+              <input type="range" id="gramme500" min="10" max="80" step="1" value="25" oninput="syncInput('gramme500', 'gramme500Num')" />
+              <input type="number" id="gramme500Num" min="5" max="200" value="25" oninput="syncSlider('gramme500Num', 'gramme500')" />
+            </div>
+          </div>
+
+          <div class="param-item">
+            <div class="param-top">
+              <span>Poids net — Format 1 000 FC</span>
+              <span class="value-pill" id="lblGramme1000">55 g</span>
+            </div>
+            <div class="slider-row">
+              <input type="range" id="gramme1000" min="20" max="160" step="1" value="55" oninput="syncInput('gramme1000', 'gramme1000Num')" />
+              <input type="number" id="gramme1000Num" min="10" max="400" value="55" oninput="syncSlider('gramme1000Num', 'gramme1000')" />
+            </div>
+          </div>
+
+          <div class="param-item">
+            <div class="param-top">
+              <span>Répartition des formats</span>
+              <span class="value-pill" id="lblPart500">65 % (500 FC) / 35 % (1 000 FC)</span>
+            </div>
+            <div class="slider-row">
+              <input type="range" id="part500" min="0" max="100" step="5" value="65" oninput="recalculate()" />
+            </div>
+          </div>
+
+          <div class="switch-box">
+            <label class="switch-label">
+              <input type="checkbox" id="useCommission" onchange="toggleSection('useCommission', 'commissionBlock')" />
+              Commission kiosque / dépôt-vente
+            </label>
+            <span class="value-pill" id="lblCommPct">10 %</span>
+          </div>
+          <div id="commissionBlock" class="collapsible-sub param-item is-disabled">
+            <div class="param-top"><span>Part reversée au kiosque (%)</span></div>
+            <div class="slider-row">
+              <input type="range" id="commPct" min="5" max="30" step="1" value="10" oninput="syncInput('commPct', 'commPctNum')" />
+              <input type="number" id="commPctNum" min="0" max="50" value="10" oninput="syncSlider('commPctNum', 'commPct')" />
+            </div>
+          </div>
+
+          <div class="switch-box">
+            <label class="switch-label">
+              <input type="checkbox" id="usePerte" checked onchange="toggleSection('usePerte', 'perteBlock')" />
+              Pertes / Miettes non vendables
+            </label>
+            <span class="value-pill" id="lblPertePct">5 %</span>
+          </div>
+          <div id="perteBlock" class="collapsible-sub param-item">
+            <div class="param-top"><span>Pourcentage de brisures / miettes (%)</span></div>
+            <div class="slider-row">
+              <input type="range" id="pertePct" min="0" max="20" step="1" value="5" oninput="syncInput('pertePct', 'pertePctNum')" />
+              <input type="number" id="pertePctNum" min="0" max="40" value="5" oninput="syncSlider('pertePctNum', 'pertePct')" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sticky-col">
+        <div class="card-panel">
+          <div class="panel-header">
+            <div class="panel-title">Analyse par Format &amp; Coûts</div>
+          </div>
+
+          <div class="formats-grid">
+            <div class="format-box is-loss" id="card500">
+              <div class="format-top">
+                <span class="format-name">Sachet 500 FC</span>
+                <span class="status-pill is-loss" id="badge500">-388 %</span>
+              </div>
+              <div class="stat-row"><span>Grammage :</span><strong id="m500Poids">25 g</strong></div>
+              <div class="stat-row"><span>Coût de revient :</span><strong id="m500Revient">2 438 FC</strong></div>
+              <div class="stat-row"><span>Commission :</span><strong id="m500Comm">0 FC</strong></div>
+              <div class="stat-row"><span>Marge nette :</span><strong id="m500Marge">-1 938 FC</strong></div>
+              <div class="stat-row"><span>Sachets (mix) :</span><strong id="m500Qte">18 unités</strong></div>
+            </div>
+
+            <div class="format-box is-loss" id="card1000">
+              <div class="format-top">
+                <span class="format-name">Sachet 1 000 FC</span>
+                <span class="status-pill is-loss" id="badge1000">-433 %</span>
+              </div>
+              <div class="stat-row"><span>Grammage :</span><strong id="m1000Poids">55 g</strong></div>
+              <div class="stat-row"><span>Coût de revient :</span><strong id="m1000Revient">5 327 FC</strong></div>
+              <div class="stat-row"><span>Commission :</span><strong id="m1000Comm">0 FC</strong></div>
+              <div class="stat-row"><span>Marge nette :</span><strong id="m1000Marge">-4 327 FC</strong></div>
+              <div class="stat-row"><span>Sachets (mix) :</span><strong id="m1000Qte">4 unités</strong></div>
+            </div>
+          </div>
+
+          <div class="visual-box">
+            <div class="visual-heading">Répartition des Coûts du Lot</div>
+
+            <div class="progress-block">
+              <div class="progress-meta">
+                <span>Plantain</span>
+                <strong id="barPlantainTxt">91 % (62 500 FC)</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-bar" id="barPlantain" style="width: 91%; background: var(--gold);"></div>
+              </div>
+            </div>
+
+            <div class="progress-block">
+              <div class="progress-meta">
+                <span>Huile de friture</span>
+                <strong id="barHuileTxt">4 % (2 800 FC)</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-bar" id="barHuile" style="width: 4%; background: var(--sky);"></div>
+              </div>
+            </div>
+
+            <div class="progress-block">
+              <div class="progress-meta">
+                <span>Énergie, Épices, Sachets &amp; Commissions</span>
+                <strong id="barAutresTxt">5 % (3 160 FC)</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-bar" id="barAutres" style="width: 5%; background: var(--violet);"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="diagnostic-banner" id="adviceBox">
+            Calcul en cours...
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentMode = 'doigt';
+
+    function formatFC(val) {
+      return Math.round(val).toLocaleString('fr-FR') + ' FC';
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById('btnModeDoigt').classList.toggle('active', mode === 'doigt');
+      document.getElementById('btnModeLot').classList.toggle('active', mode === 'lot');
+      document.getElementById('blockModeDoigt').classList.toggle('hidden', mode !== 'doigt');
+      document.getElementById('blockModeLot').classList.toggle('hidden', mode !== 'lot');
+      recalculate();
+    }
+
+    function toggleSection(checkboxId, blockId) {
+      const checked = document.getElementById(checkboxId).checked;
+      document.getElementById(blockId).classList.toggle('is-disabled', !checked);
+      recalculate();
+    }
+
+    function syncInput(rangeId, numId) {
+      document.getElementById(numId).value = document.getElementById(rangeId).value;
+      recalculate();
+    }
+
+    function syncSlider(numId, rangeId) {
+      const val = parseFloat(document.getElementById(numId).value);
+      if (!isNaN(val)) {
+        document.getElementById(rangeId).value = val;
+        recalculate();
+      }
+    }
+
+    function applyValues(obj) {
+      for (const [key, val] of Object.entries(obj)) {
+        const el = document.getElementById(key);
+        const num = document.getElementById(key + 'Num');
+        if (el) el.value = val;
+        if (num) num.value = val;
+      }
+      recalculate();
+    }
+
+    function applyPreset(type) {
+      if (type === 'detail') {
+        setMode('doigt');
+        applyValues({ nbDoigts: 25, prixDoigt: 2500, poidsKg: 3, huileL: 0.5, gramme500: 25, gramme1000: 55 });
+      } else if (type === 'lot') {
+        setMode('lot');
+        applyValues({ prixLot: 14000, doigtsLot: 50, poidsKg: 6, huileL: 0.7, gramme500: 25, gramme1000: 55 });
+      }
+    }
+
+    function resetDefaults() {
+      setMode('doigt');
+      applyValues({
+        nbDoigts: 25, prixDoigt: 2500,
+        prixLot: 22000, doigtsLot: 50,
+        poidsKg: 3, peauPct: 35, rendementPct: 38,
+        prixHuile: 28000, huileL: 0.5,
+        coutGaz: 1500, coutCharbon: 800, coutEpices: 200,
+        prixSachet: 30, gramme500: 25, gramme1000: 55,
+        part500: 65, commPct: 10, pertePct: 5
+      });
+      document.getElementById('useGaz').checked = true;
+      document.getElementById('useCharbon').checked = true;
+      document.getElementById('useEpices').checked = true;
+      document.getElementById('useCommission').checked = false;
+      document.getElementById('usePerte').checked = true;
+
+      toggleSection('useGaz', 'gazBlock');
+      toggleSection('useCharbon', 'charbonBlock');
+      toggleSection('useEpices', 'epicesBlock');
+      toggleSection('useCommission', 'commissionBlock');
+      toggleSection('usePerte', 'perteBlock');
+      recalculate();
+    }
+
+    function recalculate() {
+      let coutPlantain = 0;
+      let nbDoigtsTotal = 1;
+      let prixUnitaireDoigt = 0;
+
+      if (currentMode === 'doigt') {
+        nbDoigtsTotal = Math.max(1, parseFloat(document.getElementById('nbDoigtsNum').value) || 1);
+        prixUnitaireDoigt = Math.max(0, parseFloat(document.getElementById('prixDoigtNum').value) || 0);
+        coutPlantain = nbDoigtsTotal * prixUnitaireDoigt;
+      } else {
+        coutPlantain = Math.max(0, parseFloat(document.getElementById('prixLotNum').value) || 0);
+        nbDoigtsTotal = Math.max(1, parseFloat(document.getElementById('doigtsLotNum').value) || 1);
+        prixUnitaireDoigt = coutPlantain / nbDoigtsTotal;
+      }
+
+      const poidsKg = Math.max(0.1, parseFloat(document.getElementById('poidsKgNum').value) || 0.1);
+      const peauPct = Math.min(90, Math.max(0, parseFloat(document.getElementById('peauPctNum').value) || 0));
+      const rendementPct = Math.min(95, Math.max(5, parseFloat(document.getElementById('rendementPctNum').value) || 5));
+
+      const poidsBrutG = poidsKg * 1000;
+      const pulpeG = poidsBrutG * (1 - peauPct / 100);
+      const chipsBrutesG = pulpeG * (rendementPct / 100);
+
+      const usePerte = document.getElementById('usePerte').checked;
+      const pertePct = usePerte ? Math.min(80, Math.max(0, parseFloat(document.getElementById('pertePctNum').value) || 0)) : 0;
+      const chipsVendablesG = Math.max(1, chipsBrutesG * (1 - pertePct / 100));
+
+      const prixHuile5L = Math.max(0, parseFloat(document.getElementById('prixHuileNum').value) || 0);
+      const prixHuileParL = prixHuile5L / 5;
+      const huileL = Math.max(0, parseFloat(document.getElementById('huileLNum').value) || 0);
+      const coutHuileLot = prixHuileParL * huileL;
+
+      const coutGaz = document.getElementById('useGaz').checked ? (parseFloat(document.getElementById('coutGazNum').value) || 0) : 0;
+      const coutCharbon = document.getElementById('useCharbon').checked ? (parseFloat(document.getElementById('coutCharbonNum').value) || 0) : 0;
+      const coutEpices = document.getElementById('useEpices').checked ? (parseFloat(document.getElementById('coutEpicesNum').value) || 0) : 0;
+
+      const coutProductionHorsSachet = coutPlantain + coutHuileLot + coutGaz + coutCharbon + coutEpices;
+      const coutParGramme = coutProductionHorsSachet / chipsVendablesG;
+
+      const prixSachet = Math.max(0, parseFloat(document.getElementById('prixSachetNum').value) || 0);
+      const g500 = Math.max(1, parseFloat(document.getElementById('gramme500Num').value) || 1);
+      const g1000 = Math.max(1, parseFloat(document.getElementById('gramme1000Num').value) || 1);
+      const part500 = parseFloat(document.getElementById('part500').value) / 100;
+
+      const useComm = document.getElementById('useCommission').checked;
+      const commPct = useComm ? (parseFloat(document.getElementById('commPctNum').value) || 0) / 100 : 0;
+
+      const comm500 = 500 * commPct;
+      const comm1000 = 1000 * commPct;
+
+      const revient500 = (g500 * coutParGramme) + prixSachet + comm500;
+      const revient1000 = (g1000 * coutParGramme) + prixSachet + comm1000;
+
+      const marge500 = 500 - revient500;
+      const marge1000 = 1000 - revient1000;
+
+      const pctMarge500 = (marge500 / 500) * 100;
+      const pctMarge1000 = (marge1000 / 1000) * 100;
+
+      const qte500 = Math.floor((chipsVendablesG * part500) / g500);
+      const qte1000 = Math.floor((chipsVendablesG * (1 - part500)) / g1000);
+
+      const coutSachetsTotal = (qte500 + qte1000) * prixSachet;
+      const caTotalLot = (qte500 * 500) + (qte1000 * 1000);
+      const commTotaleLot = (qte500 * comm500) + (qte1000 * comm1000);
+      const coutGlobalAvecSachets = coutProductionHorsSachet + coutSachetsTotal + commTotaleLot;
+      const beneficeNetLot = caTotalLot - coutGlobalAvecSachets;
+
+      document.getElementById('lblNbDoigts').textContent = nbDoigtsTotal + ' doigts';
+      document.getElementById('lblPrixDoigt').textContent = formatFC(prixUnitaireDoigt);
+      document.getElementById('lblPrixLot').textContent = formatFC(coutPlantain);
+      document.getElementById('lblDoigtsLot').textContent = nbDoigtsTotal + ' doigts';
+      document.getElementById('lblPoidsKg').textContent = poidsKg.toFixed(1).replace('.', ',') + ' kg';
+      document.getElementById('lblPeauPct').textContent = peauPct + ' %';
+      document.getElementById('lblRendementPct').textContent = rendementPct + ' %';
+      document.getElementById('lblPrixHuile').textContent = formatFC(prixHuile5L);
+      document.getElementById('lblHuileL').textContent = huileL.toFixed(2).replace('.', ',') + ' L';
+      document.getElementById('lblCoutGazLot').textContent = formatFC(coutGaz);
+      document.getElementById('lblCoutCharbonLot').textContent = formatFC(coutCharbon);
+      document.getElementById('lblCoutEpicesLot').textContent = formatFC(coutEpices);
+      document.getElementById('lblPrixSachet').textContent = formatFC(prixSachet);
+      document.getElementById('lblGramme500').textContent = g500 + ' g';
+      document.getElementById('lblGramme1000').textContent = g1000 + ' g';
+      document.getElementById('lblPart500').textContent = `${Math.round(part500 * 100)} % (500 FC) / ${Math.round((1 - part500) * 100)} % (1 000 FC)`;
+      document.getElementById('lblCommPct').textContent = Math.round(commPct * 100) + ' %';
+      document.getElementById('lblPertePct').textContent = pertePct + ' %';
+
+      document.getElementById('topCoutTotal').textContent = formatFC(coutGlobalAvecSachets);
+      document.getElementById('topCoutSub').textContent = `Dont plantain : ${formatFC(coutPlantain)}`;
+      document.getElementById('topChipsNettes').textContent = Math.round(chipsVendablesG) + ' g';
+      document.getElementById('topChipsSub').textContent = `Moy. ${Math.round(poidsBrutG / nbDoigtsTotal)} g / doigt brut`;
+      document.getElementById('topCoutGramme').textContent = coutParGramme.toFixed(1).replace('.', ',') + ' FC/g';
+      document.getElementById('topDoigtPrix').textContent = `~${formatFC(prixUnitaireDoigt)} / doigt`;
+
+      const topBen = document.getElementById('topBenefice');
+      topBen.textContent = (beneficeNetLot >= 0 ? '+' : '') + formatFC(beneficeNetLot);
+      topBen.style.color = beneficeNetLot >= 0 ? 'var(--emerald)' : 'var(--crimson)';
+      document.getElementById('topCa').textContent = `CA : ${formatFC(caTotalLot)} (${qte500 + qte1000} sachets)`;
+
+      updateFormatBox('500', g500, revient500, comm500, marge500, pctMarge500, qte500);
+      updateFormatBox('1000', g1000, revient1000, comm1000, marge1000, pctMarge1000, qte1000);
+
+      const totalC = Math.max(1, coutGlobalAvecSachets);
+      const pctP = Math.round((coutPlantain / totalC) * 100);
+      const pctH = Math.round((coutHuileLot / totalC) * 100);
+      const autresVal = coutGaz + coutCharbon + coutEpices + coutSachetsTotal + commTotaleLot;
+      const pctA = Math.max(0, 100 - pctP - pctH);
+
+      document.getElementById('barPlantain').style.width = pctP + '%';
+      document.getElementById('barPlantainTxt').textContent = `${pctP} % (${formatFC(coutPlantain)})`;
+      document.getElementById('barHuile').style.width = pctH + '%';
+      document.getElementById('barHuileTxt').textContent = `${pctH} % (${formatFC(coutHuileLot)})`;
+      document.getElementById('barAutres').style.width = pctA + '%';
+      document.getElementById('barAutresTxt').textContent = `${pctA} % (${formatFC(autresVal)})`;
+
+      const maxCoutGramme500 = (500 - prixSachet - comm500) / g500;
+      const adviceEl = document.getElementById('adviceBox');
+      if (marge500 > 0 && marge1000 > 0) {
+        adviceEl.innerHTML = `<strong>Équation positive :</strong> Ton coût (${coutParGramme.toFixed(1)} FC/g) est sous le seuil limite de <strong>${maxCoutGramme500.toFixed(1)} FC/g</strong>. Bénéfice net estimé sur le lot : <strong>${formatFC(beneficeNetLot)}</strong>.`;
+      } else {
+        const prixMaxLotConseille = Math.max(0, (maxCoutGramme500 * chipsVendablesG) - (coutHuileLot + coutGaz + coutCharbon + coutEpices));
+        adviceEl.innerHTML = `<strong>Marge sous pression :</strong> À ${coutParGramme.toFixed(1)} FC/g, les formats dépassent leur prix de vente. Il faudrait un coût inférieur à <strong>${maxCoutGramme500.toFixed(1)} FC/g</strong> (acheter ce lot de plantain autour de <strong>${formatFC(prixMaxLotConseille)}</strong> max ou réduire le grammage).`;
+      }
+    }
+
+    function updateFormatBox(suffix, poids, revient, comm, marge, pctMarge, qte) {
+      const isProfit = marge >= 0;
+      const box = document.getElementById('card' + suffix);
+      const badge = document.getElementById('badge' + suffix);
+
+      box.className = 'format-box ' + (isProfit ? 'is-profit' : 'is-loss');
+      badge.className = 'status-pill ' + (isProfit ? 'is-profit' : 'is-loss');
+      badge.textContent = (pctMarge >= 0 ? '+' : '') + pctMarge.toFixed(0) + ' %';
+
+      document.getElementById('m' + suffix + 'Poids').textContent = poids + ' g';
+      document.getElementById('m' + suffix + 'Revient').textContent = formatFC(revient);
+      document.getElementById('m' + suffix + 'Comm').textContent = formatFC(comm);
+
+      const margeEl = document.getElementById('m' + suffix + 'Marge');
+      margeEl.textContent = (marge >= 0 ? '+' : '') + formatFC(marge);
+      margeEl.style.color = isProfit ? 'var(--emerald)' : 'var(--crimson)';
+
+      document.getElementById('m' + suffix + 'Qte').textContent = qte + ' unités';
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    recalculate();
+  </script>
+</body>
+</html>
